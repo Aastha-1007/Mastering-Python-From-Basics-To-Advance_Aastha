@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Login · Campus Library Desk{% endblock %}
+{% block content %}
+<section class="welcome">
+    <div class="eyebrow">YOUR CAMPUS · YOUR LIBRARY</div>
+    <h1>A better way to<br><span>borrow & read.</span></h1>
+    <p>Find your next book, keep track of due dates and manage your library activity in one simple place.</p>
+    <div class="welcome-pills"><span>📚 Book catalogue</span><span>⏰ Due date reminders</span><span>♡ Easy returns</span></div>
+</section>
+<section class="login-grid">
+    <article class="login-card student-card">
+        <div class="card-symbol pink-symbol">♙</div>
+        <div class="eyebrow">FOR STUDENTS</div>
+        <h2>Student Login</h2>
+        <p class="muted">Sign in with the Student ID and password you created during registration.</p>
+        <form method="POST" action="{{ url_for('login', role='student') }}">
+            <label>Student ID</label>
+            <input name="username" placeholder="Enter your Student ID" required autocomplete="username">
+            <label>Password</label>
+            <input name="password" type="password" placeholder="Enter your password" required autocomplete="current-password">
+            <button class="btn btn-pink full" type="submit">Login as Student <span>→</span></button>
+        </form>
+        <div class="card-bottom">New to the library? <a href="{{ url_for('register') }}">Create student account</a></div>
+    </article>
+    <article class="login-card librarian-card">
+        <div class="card-symbol yellow-symbol">▤</div>
+        <div class="eyebrow">LIBRARY MANAGEMENT</div>
+        <h2>Librarian Login</h2>
+        <p class="muted">Access the library desk to manage books, copies and student issues.</p>
+        <form method="POST" action="{{ url_for('login', role='librarian') }}">
+            <label>Librarian Username</label>
+            <input name="username" placeholder="Enter librarian username" required autocomplete="username">
+            <label>Password</label>
+            <input name="password" type="password" placeholder="Enter librarian password" required autocomplete="current-password">
+            <button class="btn btn-yellow full" type="submit">Login as Librarian <span>→</span></button>
+        </form>
+        <div class="card-bottom">Staff access only <span class="staff-tag">SECURE AREA</span></div>
+    </article>
+</section>
+<div class="login-note"><span>🔒</span> Your account is protected. Login is temporarily blocked after 3 incorrect attempts.</div>
+{% endblock %}

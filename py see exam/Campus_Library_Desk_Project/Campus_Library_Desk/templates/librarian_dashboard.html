@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Librarian Dashboard{% endblock %}
+{% block content %}
+<div class="dashboard-heading">
+    <div><div class="eyebrow">LIBRARY CONTROL CENTRE</div><h1>Welcome, Librarian <span class="wave">✦</span></h1><p class="muted">Manage your catalogue and keep track of every active book issue.</p></div>
+    <div class="date-pill">📅 {{ today }}</div>
+</div>
+<div class="stats-grid">
+    <div class="stat-card pink-stat"><span>Total catalogue books</span><strong>{{ books|length }}</strong><em>Book titles</em></div>
+    <div class="stat-card yellow-stat"><span>Registered students</span><strong>{{ students }}</strong><em>Student accounts</em></div>
+    <div class="stat-card white-stat"><span>Active / overdue issues</span><strong>{{ issued|length }} <small>/ {{ overdue }}</small></strong><em>Overdue issues highlighted</em></div>
+</div>
+<section class="section-block">
+    <div class="section-title"><div><div class="eyebrow">ADD TO COLLECTION</div><h2>Add a new book</h2></div></div>
+    <form class="add-book-form" method="POST" action="{{ url_for('add_book') }}">
+        <div><label>Book title</label><input name="title" placeholder="Enter book title" required></div>
+        <div><label>Author</label><input name="author" placeholder="Enter author name" required></div>
+        <div><label>Number of copies</label><input type="number" name="copies" min="1" value="1" required></div>
+        <button class="btn btn-yellow" type="submit">＋ Add Book</button>
+    </form>
+</section>
+<section class="section-block">
+    <div class="section-title"><div><div class="eyebrow">LIVE TRACKER</div><h2>All currently issued books</h2></div><span class="count-pill">{{ issued|length }} active</span></div>
+    {% if issued %}
+    <div class="table-wrap"><table><thead><tr><th>Student</th><th>Student ID</th><th>Book</th><th>Issue date</th><th>Due date</th><th>Status</th></tr></thead><tbody>
+    {% for loan in issued %}<tr><td><b>{{ loan.full_name }}</b></td><td>{{ loan.username }}</td><td>{{ loan.title }}<small>{{ loan.author }}</small></td><td>{{ loan.issue_date }}</td><td>{{ loan.due_date }}</td><td>{% if loan.due_date < today %}<span class="status status-late">Overdue</span>{% else %}<span class="status status-ok">On time</span>{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<div class="empty-state"><span>📚</span><b>No active book issues</b><p>When a student borrows a book, it will appear here.</p></div>{% endif %}
+</section>
+<section class="section-block">
+    <div class="section-title"><div><div class="eyebrow">INVENTORY</div><h2>Manage book catalogue</h2></div><span class="count-pill">{{ books|length }} titles</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Book ID</th><th>Title & author</th><th>Available</th><th>Total copies</th><th>Update copies</th><th>Action</th></tr></thead><tbody>
+    {% for book in books %}<tr><td>#{{ book.id }}</td><td><b>{{ book.title }}</b><small>{{ book.author }}</small></td><td>{% if book.available_copies == 0 %}<span class="status status-late">Not available</span>{% else %}<span class="status status-ok">{{ book.available_copies }}</span>{% endif %}</td><td>{{ book.total_copies }}</td>
+    <td><form class="inline-form" method="POST" action="{{ url_for('update_book', book_id=book.id) }}"><input type="number" name="total_copies" min="1" value="{{ book.total_copies }}" required><button class="mini-btn" type="submit">Save</button></form></td>
+    <td><form method="POST" action="{{ url_for('delete_book', book_id=book.id) }}" onsubmit="return confirm('Remove this book from the catalogue?')"><button class="text-danger" type="submit">Remove</button></form></td></tr>{% endfor %}
+    </tbody></table></div>
+</section>
+{% endblock %}

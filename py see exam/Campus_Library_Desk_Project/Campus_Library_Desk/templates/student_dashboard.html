@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="dashboard-heading">
+    <div><div class="eyebrow">STUDENT SPACE</div><h1>Hello, {{ session.get('full_name') }} <span class="wave">✦</span></h1>
+    <p class="muted">Your books, due dates and reading activity at a glance.</p></div>
+    <div class="date-pill">📅 {{ today }}</div>
+</div>
+<div class="stats-grid">
+    <div class="stat-card pink-stat"><span>Currently borrowed</span><strong>{{ active_count }} <small>/ {{ max_books }}</small></strong><em>Active books</em></div>
+    <div class="stat-card yellow-stat"><span>Overdue books</span><strong>{{ overdue_count }}</strong><em>Return as soon as possible</em></div>
+    <div class="stat-card white-stat"><span>Books returned</span><strong>{{ returned|length }}</strong><em>Your return history</em></div>
+</div>
+
+<section class="section-block">
+    <div class="section-title"><div><div class="eyebrow">YOUR READING LIST</div><h2>Currently borrowed books</h2></div><span class="count-pill">{{ active|length }} active</span></div>
+    {% if active %}
+    <div class="table-wrap"><table><thead><tr><th>Book</th><th>Issue date</th><th>Due date</th><th>Status</th><th>Return book</th></tr></thead><tbody>
+    {% for loan in active %}
+    {% set late = loan.due_date < today %}
+    <tr><td><b>{{ loan.title }}</b><small>{{ loan.author }}</small></td><td>{{ loan.issue_date }}</td><td><b>{{ loan.due_date }}</b></td>
+    <td>{% if late %}<span class="status status-late">Overdue</span>{% else %}<span class="status status-ok">On time</span>{% endif %}</td>
+    <td><form class="return-form" method="POST" action="{{ url_for('return_book', loan_id=loan.id) }}"><input type="date" name="return_date" value="{{ today }}" max="{{ today }}" required><button class="mini-btn" type="submit">Return</button></form></td></tr>
+    {% endfor %}
+    </tbody></table></div>
+    {% else %}<div class="empty-state"><span>📖</span><b>No books borrowed yet</b><p>Choose a book from the catalogue below to get started.</p></div>{% endif %}
+</section>
+
+<section class="section-block">
+    <div class="section-title"><div><div class="eyebrow">EXPLORE & BORROW</div><h2>Book catalogue</h2></div><span class="count-pill">{{ books|length }} books</span></div>
+    <div class="catalogue-grid">
+    {% for book in books %}
+      <article class="book-card">
+        <div class="book-cover"><span>BOOK</span><b>{{ book.title[:1]|upper }}</b><small>CAMPUS LIBRARY</small></div>
+        <div class="book-info"><h3>{{ book.title }}</h3><p>by {{ book.author }}</p>
+        <div class="book-bottom"><span class="availability {% if book.available_copies == 0 %}unavailable{% endif %}">{% if book.available_copies == 0 %}Not available{% else %}{{ book.available_copies }} copies available{% endif %}</span>
+        {% if book.available_copies > 0 and active_count < max_books %}
+        <form method="POST" action="{{ url_for('issue_book', book_id=book.id) }}"><button class="mini-btn" type="submit">Borrow +</button></form>
+        {% elif book.available_copies == 0 %}<button class="mini-btn disabled" disabled>Unavailable</button>
+        {% else %}<button class="mini-btn disabled" disabled>Limit reached</button>{% endif %}
+        </div></div>
+      </article>
+    {% endfor %}
+    </div>
+</section>
+
+<section class="section-block">
+    <div class="section-title"><div><div class="eyebrow">YOUR HISTORY</div><h2>Returned books</h2></div><span class="count-pill">{{ returned|length }} returned</span></div>
+    {% if returned %}
+    <div class="table-wrap"><table><thead><tr><th>Book</th><th>Issue date</th><th>Due date</th><th>Return date</th><th>Fine</th></tr></thead><tbody>
+    {% for loan in returned %}<tr><td><b>{{ loan.title }}</b><small>{{ loan.author }}</small></td><td>{{ loan.issue_date }}</td><td>{{ loan.due_date }}</td><td>{{ loan.return_date }}</td><td><b>₹{{ "%.0f"|format(loan.fine) }}</b></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<div class="empty-state compact"><span>🌼</span><b>Your returned books will appear here.</b></div>{% endif %}
+    <p class="fine-note">Fine rule: ₹2 per day after the due date, up to a maximum of ₹50 per book.</p>
+</section>
+{% endblock %}
